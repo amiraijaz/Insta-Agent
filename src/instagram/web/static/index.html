@@ -70,7 +70,17 @@
       border: 1px solid rgba(255,255,255,.32);
       backdrop-filter: blur(6px);
     }
-    .hero { position: relative; z-index: 1; margin-top: auto; }
+    .hero-media {
+      position: relative; z-index: 1;
+      flex: 1 1 auto; min-height: 140px;
+      margin: 26px 0;
+      border-radius: 18px; overflow: hidden;
+      border: 1px solid rgba(255,255,255,.22);
+      box-shadow: 0 22px 55px -22px rgba(0,0,0,.45);
+      background: rgba(255,255,255,.06);
+    }
+    .hero-media video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .hero { position: relative; z-index: 1; }
     .hero h1 {
       font-size: clamp(28px, 3.4vw, 44px); font-weight: 800;
       line-height: 1.08; letter-spacing: -.6px;
@@ -231,6 +241,7 @@
         flex: none; max-width: none; width: 100%;
         padding: 26px 22px 30px;
       }
+      .hero-media { flex: none; aspect-ratio: 16 / 9; min-height: 0; margin: 20px 0; }
       .hero { margin-top: 22px; }
       .hero h1 { font-size: clamp(26px, 7vw, 34px); }
       .hero p { max-width: none; }
@@ -254,6 +265,9 @@
       <div class="brand">
         <span class="logo">✦</span>
         <span>Instagram Crew</span>
+      </div>
+      <div class="hero-media">
+        <video src="/static/Video.mp4" autoplay muted loop playsinline preload="metadata"></video>
       </div>
       <div class="hero">
         <h1>AI agents that plan your Instagram content, end to end.</h1>
