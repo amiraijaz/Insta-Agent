@@ -1,0 +1,33 @@
+# Secrets & environment
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.eggs/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Crew run outputs (regenerated on every run)
+/market_research.md
+/final_content_strategy.md
+/report.md
+src/**/market_research.md
+src/**/final_content_strategy.md
+
+# Editor / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

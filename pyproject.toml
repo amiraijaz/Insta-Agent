@@ -1,0 +1,23 @@
+[tool.poetry]
+name = "instagram"
+version = "0.1.0"
+description = "instagram using crewAI"
+authors = ["Your Name <you@example.com>"]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<=3.13"
+crewai = {extras = ["tools"], version = "^0.27.0"}
+requests = "^2.31.0"
+langchain = "^0.1.0"
+langchain-community = "^0.0.20"
+python-dotenv = "^1.0.0"
+fastapi = "^0.110.0"
+uvicorn = {extras = ["standard"], version = "^0.29.0"}
+
+[tool.poetry.scripts]
+instagram = "instagram.main:run"
+instagram-web = "instagram.web.app:main"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
