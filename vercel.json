@@ -1,0 +1,15 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "version": 2,
+  "builds": [
+    { "src": "src/instagram/web/static/**", "use": "@vercel/static" }
+  ],
+  "routes": [
+    {
+      "src": "/api/(.*)",
+      "dest": "https://YOUR-RENDER-APP.onrender.com/api/$1"
+    },
+    { "src": "/static/(.*)", "dest": "/src/instagram/web/static/$1" },
+    { "src": "/(.*)", "dest": "/src/instagram/web/static/index.html" }
+  ]
+}

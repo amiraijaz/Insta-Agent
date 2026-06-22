@@ -9,6 +9,7 @@ they disappear on restart, which is fine for a single-user local tool).
 from __future__ import annotations
 
 import datetime
+import os
 import sys
 import threading
 import uuid
@@ -25,6 +26,7 @@ for _stream in (sys.stdout, sys.stderr):
 
 from dotenv import load_dotenv
 from fastapi import FastAPI, HTTPException
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
@@ -50,6 +52,16 @@ STAGES = [
 ]
 
 app = FastAPI(title="Instagram Crew", docs_url="/api/docs")
+
+# Allow a separately hosted frontend (e.g. on Vercel) to call this API directly.
+# Set ALLOWED_ORIGINS to a comma-separated list in production; defaults to "*".
+_origins = [o.strip() for o in os.getenv("ALLOWED_ORIGINS", "*").split(",") if o.strip()]
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=_origins or ["*"],
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # job_id -> dict(status, stages, error, started_at, finished_at)
 _jobs: dict[str, dict] = {}
@@ -179,10 +191,16 @@ app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")
 
 
 def main() -> None:
-    """Entry point for `poetry run instagram-web`."""
+    """Entry point for `poetry run instagram-web`.
+
+    Binds 0.0.0.0 and honors $PORT so the same command works locally and on
+    hosts like Render/Railway/Fly that inject a port.
+    """
     import uvicorn
 
-    uvicorn.run("instagram.web.app:app", host="127.0.0.1", port=8000, reload=False)
+    host = os.getenv("HOST", "0.0.0.0")
+    port = int(os.getenv("PORT", "8000"))
+    uvicorn.run("instagram.web.app:app", host=host, port=port, reload=False)
 
 
 if __name__ == "__main__":

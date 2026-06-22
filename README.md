@@ -125,12 +125,42 @@ poetry run pytest          # or: PYTHONPATH=src python -m pytest
 The suite is fast and safe — the one full-lifecycle test monkeypatches the crew
 runner so it never makes billable API calls.
 
-## ☁️ Deploying (optional)
+## ☁️ Deploying
 
-The web app is a standard ASGI application (`instagram.web.app:app`), so it runs
-anywhere `uvicorn` does — Render, Railway, Fly.io, a VPS, etc. Set the same
-environment variables in your host's dashboard. Because the agents call paid
-APIs, deploy behind authentication if you expose it publicly.
+This is a **full-stack app**: the FastAPI backend serves both the API *and* the
+frontend (HTML/JS/video). The agents run for minutes in a background thread with
+an in-memory job store, so the backend needs a **persistent server** — it can't
+run on serverless functions.
+
+### Render (recommended — runs the whole app)
+
+The repo includes [render.yaml](render.yaml), so deployment is one click:
+
+1. Push this repo to GitHub (already done).
+2. In Render: **New + → Blueprint**, connect the repo — it reads `render.yaml`.
+3. Set the secrets it asks for: **`OPENAI_API_KEY`** and **`SERPER_API_KEY`**.
+4. Deploy. Your app will be live at `https://<your-app>.onrender.com`.
+
+> The blueprint pins `OPENAI_MODEL_NAME=gpt-4o-mini` and starts the app with
+> `uvicorn instagram.web.app:app --app-dir src --host 0.0.0.0 --port $PORT`.
+
+### Vercel (optional — static frontend only)
+
+Vercel **cannot** run the Python backend (serverless timeouts are far shorter
+than a crew run). What it *can* do is host the static UI and proxy API calls to
+your Render backend. The included [vercel.json](vercel.json) does exactly that:
+
+1. Deploy the backend to **Render first** and copy its URL.
+2. In [vercel.json](vercel.json), replace `YOUR-RENDER-APP.onrender.com` with
+   your Render hostname (this proxies `/api/*` there — no CORS needed).
+3. Import the repo into Vercel and deploy. The UI (and video) load from Vercel's
+   edge; every agent call is transparently forwarded to Render.
+
+If instead you point the frontend **directly** at the backend (no proxy), set
+`ALLOWED_ORIGINS=https://your-app.vercel.app` on Render to permit CORS.
+
+> ⚠️ Because the agents call paid APIs, put the app behind authentication (or at
+> least don't share the URL widely) when exposing it publicly.
 
 ## 🛠️ Customizing
 

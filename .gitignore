@@ -26,6 +26,9 @@ env/
 src/**/market_research.md
 src/**/final_content_strategy.md
 
+# Deploy tooling
+.vercel/
+
 # Editor / OS
 .vscode/
 .idea/

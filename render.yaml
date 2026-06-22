@@ -1,0 +1,24 @@
+# Render Blueprint — deploys the full FastAPI app (backend + UI + video).
+# In Render: New + → Blueprint → connect this repo. It reads this file.
+# Then set OPENAI_API_KEY and SERPER_API_KEY in the dashboard (marked sync:false).
+services:
+  - type: web
+    name: insta-agent
+    runtime: python
+    plan: free
+    # The package lives under src/ (src layout), so add it with --app-dir.
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn instagram.web.app:app --app-dir src --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.4"
+      - key: OPENAI_MODEL_NAME
+        value: gpt-4o-mini
+      - key: OPENAI_API_KEY
+        sync: false   # set this secret in the Render dashboard
+      - key: SERPER_API_KEY
+        sync: false   # set this secret in the Render dashboard
+      # Optional: lock CORS to your Vercel domain, e.g. https://your-app.vercel.app
+      - key: ALLOWED_ORIGINS
+        value: "*"
